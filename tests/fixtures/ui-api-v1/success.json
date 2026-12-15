@@ -1,0 +1,240 @@
+{
+  "fixtureVersion": 1,
+  "name": "success",
+  "initial": {
+    "apiVersion": 1,
+    "generation": "gen-synth-01",
+    "sessionKey": "sess-synth-01",
+    "scopeKey": "scope-gen-synth-01-1",
+    "sequence": 0,
+    "requests": []
+  },
+  "events": [
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 1,
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 1,
+        "outcome": "running",
+        "phase": "connecting",
+        "startedAt": 1700000000000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 2,
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 2,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000000000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 3,
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 3,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000000000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "ls -la"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000001000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 4,
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 4,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000000000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "ls -la"
+            },
+            "status": "completed",
+            "outputText": "total 0\ndrwxr-xr-x 2 root root 4096 .",
+            "exitCode": 0,
+            "observedStartAt": 1700000001000,
+            "endedAt": 1700000002000,
+            "durationMs": 1000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 5,
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 5,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000000000,
+        "endedAt": 1700000003000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "ls -la"
+            },
+            "status": "completed",
+            "outputText": "total 0\ndrwxr-xr-x 2 root root 4096 .",
+            "exitCode": 0,
+            "observedStartAt": 1700000001000,
+            "endedAt": 1700000002000,
+            "durationMs": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "history": [
+    {
+      "id": "entry-synth-tools-01",
+      "customType": "pi-agy-native-tools",
+      "data": {
+        "modelId": "synth-model",
+        "mode": "default",
+        "toolCalls": [],
+        "durationMs": 1000,
+        "ui": {
+          "apiVersion": 1,
+          "request": {
+            "requestId": "req-synth-success",
+            "boundaryEntryId": "entry-synth-user-01",
+            "revision": 5,
+            "outcome": "completed",
+            "phase": "idle",
+            "startedAt": 1700000000000,
+            "endedAt": 1700000003000,
+            "tools": [
+              {
+                "toolCallId": "call-synth-1",
+                "order": 0,
+                "toolName": "bash",
+                "rawName": "run_command",
+                "args": {
+                  "command": "ls -la"
+                },
+                "status": "completed",
+                "outputText": "total 0\ndrwxr-xr-x 2 root root 4096 .",
+                "exitCode": 0,
+                "observedStartAt": 1700000001000,
+                "endedAt": 1700000002000,
+                "durationMs": 1000
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "expectedRequests": [
+    {
+      "requestId": "req-synth-success",
+      "boundaryEntryId": "entry-synth-user-01",
+      "revision": 5,
+      "outcome": "completed",
+      "phase": "idle",
+      "startedAt": 1700000000000,
+      "endedAt": 1700000003000,
+      "tools": [
+        {
+          "toolCallId": "call-synth-1",
+          "order": 0,
+          "toolName": "bash",
+          "rawName": "run_command",
+          "args": {
+            "command": "ls -la"
+          },
+          "status": "completed",
+          "outputText": "total 0\ndrwxr-xr-x 2 root root 4096 .",
+          "exitCode": 0,
+          "observedStartAt": 1700000001000,
+          "endedAt": 1700000002000,
+          "durationMs": 1000
+        }
+      ]
+    }
+  ],
+  "expectedHistory": [
+    {
+      "kind": "supported",
+      "request": {
+        "requestId": "req-synth-success",
+        "boundaryEntryId": "entry-synth-user-01",
+        "revision": 5,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000000000,
+        "endedAt": 1700000003000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "ls -la"
+            },
+            "status": "completed",
+            "outputText": "total 0\ndrwxr-xr-x 2 root root 4096 .",
+            "exitCode": 0,
+            "observedStartAt": 1700000001000,
+            "endedAt": 1700000002000,
+            "durationMs": 1000
+          }
+        ]
+      },
+      "legacy": false
+    }
+  ]
+}

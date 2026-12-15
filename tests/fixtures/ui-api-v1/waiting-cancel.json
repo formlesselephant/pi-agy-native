@@ -1,0 +1,186 @@
+{
+  "fixtureVersion": 1,
+  "name": "waiting-cancel",
+  "initial": {
+    "apiVersion": 1,
+    "generation": "gen-synth-01",
+    "sessionKey": "sess-synth-01",
+    "scopeKey": "scope-gen-synth-01-1",
+    "sequence": 0,
+    "requests": []
+  },
+  "events": [
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 1,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 1,
+        "outcome": "running",
+        "phase": "connecting",
+        "startedAt": 1700000200000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 2,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 2,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000200000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 3,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 3,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000200000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-w1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "sleep 10"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000201000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 4,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 4,
+        "outcome": "running",
+        "phase": "waiting_permission",
+        "phaseDetail": "run_command",
+        "startedAt": 1700000200000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-w1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "sleep 10"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000201000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 5,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 5,
+        "outcome": "running",
+        "phase": "cancelling",
+        "startedAt": 1700000200000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-w1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "sleep 10"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000201000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 6,
+      "request": {
+        "requestId": "req-synth-wait",
+        "boundaryEntryId": "entry-synth-user-03",
+        "revision": 6,
+        "outcome": "cancelled",
+        "phase": "idle",
+        "startedAt": 1700000200000,
+        "endedAt": 1700000202000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-w1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "sleep 10"
+            },
+            "status": "cancelled",
+            "observedStartAt": 1700000201000
+          }
+        ]
+      }
+    }
+  ],
+  "history": [],
+  "expectedRequests": [
+    {
+      "requestId": "req-synth-wait",
+      "boundaryEntryId": "entry-synth-user-03",
+      "revision": 6,
+      "outcome": "cancelled",
+      "phase": "idle",
+      "startedAt": 1700000200000,
+      "endedAt": 1700000202000,
+      "tools": [
+        {
+          "toolCallId": "call-synth-w1",
+          "order": 0,
+          "toolName": "bash",
+          "rawName": "run_command",
+          "args": {
+            "command": "sleep 10"
+          },
+          "status": "cancelled",
+          "observedStartAt": 1700000201000
+        }
+      ]
+    }
+  ],
+  "expectedHistory": []
+}

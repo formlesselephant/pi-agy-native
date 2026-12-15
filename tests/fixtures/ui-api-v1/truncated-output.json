@@ -1,0 +1,347 @@
+{
+  "fixtureVersion": 1,
+  "name": "truncated-output",
+  "initial": {
+    "apiVersion": 1,
+    "generation": "gen-synth-01",
+    "sessionKey": "sess-synth-01",
+    "scopeKey": "scope-gen-synth-01-1",
+    "sequence": 0,
+    "requests": []
+  },
+  "events": [
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 1,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 1,
+        "outcome": "running",
+        "phase": "connecting",
+        "startedAt": 1700000400000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 2,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 2,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000400000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 3,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 3,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000400000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-t1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "cat big.txt"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000401000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 4,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 4,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000400000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-t1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "cat big.txt"
+            },
+            "status": "completed",
+            "outputText": "short output",
+            "outputTruncated": false,
+            "exitCode": 0,
+            "observedStartAt": 1700000401000,
+            "endedAt": 1700000402000,
+            "durationMs": 1000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 5,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 5,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000400000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-t1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "cat big.txt"
+            },
+            "status": "completed",
+            "outputText": "short output",
+            "outputTruncated": false,
+            "exitCode": 0,
+            "observedStartAt": 1700000401000,
+            "endedAt": 1700000402000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-t2",
+            "order": 1,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "big.txt"
+            },
+            "status": "completed",
+            "outputText": "head",
+            "outputTruncated": true,
+            "exitCode": 0,
+            "observedStartAt": 1700000401500,
+            "endedAt": 1700000402500,
+            "durationMs": 1000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 6,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 6,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000400000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-t1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "cat big.txt"
+            },
+            "status": "completed",
+            "outputText": "short output",
+            "outputTruncated": false,
+            "exitCode": 0,
+            "observedStartAt": 1700000401000,
+            "endedAt": 1700000402000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-t2",
+            "order": 1,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "big.txt"
+            },
+            "status": "completed",
+            "outputText": "head",
+            "outputTruncated": true,
+            "exitCode": 0,
+            "observedStartAt": 1700000401500,
+            "endedAt": 1700000402500,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-t3",
+            "order": 2,
+            "toolName": "write",
+            "rawName": "write_file",
+            "args": {
+              "path": "c.txt"
+            },
+            "status": "completed",
+            "outputText": "written",
+            "exitCode": 0,
+            "observedStartAt": 1700000401800,
+            "endedAt": 1700000402800,
+            "durationMs": 1000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 7,
+      "request": {
+        "requestId": "req-synth-trunc",
+        "boundaryEntryId": "entry-synth-user-06",
+        "revision": 7,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000400000,
+        "endedAt": 1700000403000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-t1",
+            "order": 0,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "cat big.txt"
+            },
+            "status": "completed",
+            "outputText": "short output",
+            "outputTruncated": false,
+            "exitCode": 0,
+            "observedStartAt": 1700000401000,
+            "endedAt": 1700000402000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-t2",
+            "order": 1,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "big.txt"
+            },
+            "status": "completed",
+            "outputText": "head",
+            "outputTruncated": true,
+            "exitCode": 0,
+            "observedStartAt": 1700000401500,
+            "endedAt": 1700000402500,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-t3",
+            "order": 2,
+            "toolName": "write",
+            "rawName": "write_file",
+            "args": {
+              "path": "c.txt"
+            },
+            "status": "completed",
+            "outputText": "written",
+            "exitCode": 0,
+            "observedStartAt": 1700000401800,
+            "endedAt": 1700000402800,
+            "durationMs": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "history": [],
+  "expectedRequests": [
+    {
+      "requestId": "req-synth-trunc",
+      "boundaryEntryId": "entry-synth-user-06",
+      "revision": 7,
+      "outcome": "completed",
+      "phase": "idle",
+      "startedAt": 1700000400000,
+      "endedAt": 1700000403000,
+      "tools": [
+        {
+          "toolCallId": "call-synth-t1",
+          "order": 0,
+          "toolName": "bash",
+          "rawName": "run_command",
+          "args": {
+            "command": "cat big.txt"
+          },
+          "status": "completed",
+          "outputText": "short output",
+          "outputTruncated": false,
+          "exitCode": 0,
+          "observedStartAt": 1700000401000,
+          "endedAt": 1700000402000,
+          "durationMs": 1000
+        },
+        {
+          "toolCallId": "call-synth-t2",
+          "order": 1,
+          "toolName": "read",
+          "rawName": "read_file",
+          "args": {
+            "path": "big.txt"
+          },
+          "status": "completed",
+          "outputText": "head",
+          "outputTruncated": true,
+          "exitCode": 0,
+          "observedStartAt": 1700000401500,
+          "endedAt": 1700000402500,
+          "durationMs": 1000
+        },
+        {
+          "toolCallId": "call-synth-t3",
+          "order": 2,
+          "toolName": "write",
+          "rawName": "write_file",
+          "args": {
+            "path": "c.txt"
+          },
+          "status": "completed",
+          "outputText": "written",
+          "exitCode": 0,
+          "observedStartAt": 1700000401800,
+          "endedAt": 1700000402800,
+          "durationMs": 1000
+        }
+      ]
+    }
+  ],
+  "expectedHistory": []
+}

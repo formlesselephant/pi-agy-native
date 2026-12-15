@@ -1,0 +1,296 @@
+{
+  "fixtureVersion": 1,
+  "name": "parallel-error",
+  "initial": {
+    "apiVersion": 1,
+    "generation": "gen-synth-01",
+    "sessionKey": "sess-synth-01",
+    "scopeKey": "scope-gen-synth-01-1",
+    "sequence": 0,
+    "requests": []
+  },
+  "events": [
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 1,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 1,
+        "outcome": "running",
+        "phase": "connecting",
+        "startedAt": 1700000100000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 2,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 2,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000100000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 3,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 3,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000100000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-p1",
+            "order": 0,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "a.txt"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000101000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 4,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 4,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000100000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-p1",
+            "order": 0,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "a.txt"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000101000
+          },
+          {
+            "toolCallId": "call-synth-p2",
+            "order": 1,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "false"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000101500
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 5,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 5,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000100000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-p1",
+            "order": 0,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "a.txt"
+            },
+            "status": "completed",
+            "outputText": "alpha",
+            "exitCode": 0,
+            "observedStartAt": 1700000101000,
+            "endedAt": 1700000102000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-p2",
+            "order": 1,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "false"
+            },
+            "status": "in_progress",
+            "observedStartAt": 1700000101500
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 6,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 6,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000100000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-p1",
+            "order": 0,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "a.txt"
+            },
+            "status": "completed",
+            "outputText": "alpha",
+            "exitCode": 0,
+            "observedStartAt": 1700000101000,
+            "endedAt": 1700000102000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-p2",
+            "order": 1,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "false"
+            },
+            "status": "failed",
+            "outputText": "command failed",
+            "exitCode": 2,
+            "observedStartAt": 1700000101500,
+            "endedAt": 1700000102500,
+            "durationMs": 1000
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 7,
+      "request": {
+        "requestId": "req-synth-parallel",
+        "boundaryEntryId": "entry-synth-user-02",
+        "revision": 7,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000100000,
+        "endedAt": 1700000103000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-p1",
+            "order": 0,
+            "toolName": "read",
+            "rawName": "read_file",
+            "args": {
+              "path": "a.txt"
+            },
+            "status": "completed",
+            "outputText": "alpha",
+            "exitCode": 0,
+            "observedStartAt": 1700000101000,
+            "endedAt": 1700000102000,
+            "durationMs": 1000
+          },
+          {
+            "toolCallId": "call-synth-p2",
+            "order": 1,
+            "toolName": "bash",
+            "rawName": "run_command",
+            "args": {
+              "command": "false"
+            },
+            "status": "failed",
+            "outputText": "command failed",
+            "exitCode": 2,
+            "observedStartAt": 1700000101500,
+            "endedAt": 1700000102500,
+            "durationMs": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "history": [],
+  "expectedRequests": [
+    {
+      "requestId": "req-synth-parallel",
+      "boundaryEntryId": "entry-synth-user-02",
+      "revision": 7,
+      "outcome": "completed",
+      "phase": "idle",
+      "startedAt": 1700000100000,
+      "endedAt": 1700000103000,
+      "tools": [
+        {
+          "toolCallId": "call-synth-p1",
+          "order": 0,
+          "toolName": "read",
+          "rawName": "read_file",
+          "args": {
+            "path": "a.txt"
+          },
+          "status": "completed",
+          "outputText": "alpha",
+          "exitCode": 0,
+          "observedStartAt": 1700000101000,
+          "endedAt": 1700000102000,
+          "durationMs": 1000
+        },
+        {
+          "toolCallId": "call-synth-p2",
+          "order": 1,
+          "toolName": "bash",
+          "rawName": "run_command",
+          "args": {
+            "command": "false"
+          },
+          "status": "failed",
+          "outputText": "command failed",
+          "exitCode": 2,
+          "observedStartAt": 1700000101500,
+          "endedAt": 1700000102500,
+          "durationMs": 1000
+        }
+      ]
+    }
+  ],
+  "expectedHistory": []
+}

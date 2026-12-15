@@ -1,0 +1,172 @@
+{
+  "fixtureVersion": 1,
+  "name": "late-update",
+  "initial": {
+    "apiVersion": 1,
+    "generation": "gen-synth-01",
+    "sessionKey": "sess-synth-01",
+    "scopeKey": "scope-gen-synth-01-1",
+    "sequence": 0,
+    "requests": []
+  },
+  "events": [
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 1,
+      "request": {
+        "requestId": "req-synth-late",
+        "boundaryEntryId": "entry-synth-user-04",
+        "revision": 1,
+        "outcome": "running",
+        "phase": "connecting",
+        "startedAt": 1700000300000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 2,
+      "request": {
+        "requestId": "req-synth-late",
+        "boundaryEntryId": "entry-synth-user-04",
+        "revision": 2,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000300000,
+        "tools": []
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 3,
+      "request": {
+        "requestId": "req-synth-late",
+        "boundaryEntryId": "entry-synth-user-04",
+        "revision": 3,
+        "outcome": "running",
+        "phase": "executing",
+        "startedAt": 1700000300000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-l1",
+            "order": 0,
+            "toolName": "grep",
+            "rawName": "grep_search",
+            "args": {
+              "pattern": "needle"
+            },
+            "status": "completed",
+            "exitCode": 0,
+            "observedStartAt": 1700000301000,
+            "endedAt": 1700000301800,
+            "durationMs": 800
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 4,
+      "request": {
+        "requestId": "req-synth-late",
+        "boundaryEntryId": "entry-synth-user-04",
+        "revision": 4,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000300000,
+        "endedAt": 1700000302000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-l1",
+            "order": 0,
+            "toolName": "grep",
+            "rawName": "grep_search",
+            "args": {
+              "pattern": "needle"
+            },
+            "status": "completed",
+            "exitCode": 0,
+            "observedStartAt": 1700000301000,
+            "endedAt": 1700000301800,
+            "durationMs": 800
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": 1,
+      "generation": "gen-synth-01",
+      "sessionKey": "sess-synth-01",
+      "scopeKey": "scope-gen-synth-01-1",
+      "sequence": 5,
+      "request": {
+        "requestId": "req-synth-late",
+        "boundaryEntryId": "entry-synth-user-04",
+        "revision": 5,
+        "outcome": "completed",
+        "phase": "idle",
+        "startedAt": 1700000300000,
+        "endedAt": 1700000302000,
+        "tools": [
+          {
+            "toolCallId": "call-synth-l1",
+            "order": 0,
+            "toolName": "grep",
+            "rawName": "grep_search",
+            "args": {
+              "pattern": "needle"
+            },
+            "status": "completed",
+            "outputText": "match-1",
+            "exitCode": 0,
+            "observedStartAt": 1700000301000,
+            "endedAt": 1700000303000,
+            "durationMs": 2000
+          }
+        ]
+      }
+    }
+  ],
+  "history": [],
+  "expectedRequests": [
+    {
+      "requestId": "req-synth-late",
+      "boundaryEntryId": "entry-synth-user-04",
+      "revision": 5,
+      "outcome": "completed",
+      "phase": "idle",
+      "startedAt": 1700000300000,
+      "endedAt": 1700000302000,
+      "tools": [
+        {
+          "toolCallId": "call-synth-l1",
+          "order": 0,
+          "toolName": "grep",
+          "rawName": "grep_search",
+          "args": {
+            "pattern": "needle"
+          },
+          "status": "completed",
+          "outputText": "match-1",
+          "exitCode": 0,
+          "observedStartAt": 1700000301000,
+          "endedAt": 1700000303000,
+          "durationMs": 2000
+        }
+      ]
+    }
+  ],
+  "expectedHistory": []
+}
