@@ -1,10 +1,11 @@
 /**
- * AGY Native <-> Visor UI API v1 producer.
+ * AGY Native <-> Visor UI API v2 producer.
  *
- * Implements the `NativeUiApi` service contract from `designs/agy-visor-api-v1.md`:
- * immutable request/tool snapshots, synchronous discovery/ready, connection
- * lifecycle (`connect` / `claim` / `close`) with strict claim ownership
- * isolation, and `decodeHistory` for persisted `pi-agy-native-tools` entries.
+ * Implements the `NativeUiApi` v2 service contract: immutable request/tool
+ * snapshots with locked `segment` and `afterContentIndex` anchors, synchronous
+ * discovery/ready, connection lifecycle (`connect` / `claim` / `close`) with
+ * strict claim ownership isolation, and `decodeHistory` for persisted
+ * `pi-agy-native-tools` entries.
  *
  * All discovery and connection paths are strictly synchronous: no `await`,
  * no `async` handlers. Consumers may therefore rely on the API reference being
@@ -35,8 +36,8 @@ import type {
   ToolStatus,
 } from './types.ts'
 
-export const UI_DISCOVER_CHANNEL = 'pi-agy-native:ui-discover:v1'
-export const UI_READY_CHANNEL = 'pi-agy-native:ui-ready:v1'
+export const UI_DISCOVER_CHANNEL = 'pi-agy-native:ui-discover:v2'
+export const UI_READY_CHANNEL = 'pi-agy-native:ui-ready:v2'
 export const TOOLS_ENTRY_CUSTOM_TYPE = 'pi-agy-native-tools'
 
 const TOOL_STATUSES: readonly ToolStatus[] = [
@@ -114,6 +115,10 @@ export interface ToolUpdateInput {
   endedAt?: number
   durationMs?: number
   argsSummary?: string
+  /** Logical tool group segment (>= 0); locked on first creation, ignored on updates. */
+  segment?: number
+  /** Last assistant content index when tool first appeared (>= -1); locked on first creation. */
+  afterContentIndex?: number
 }
 
 export interface BridgeOptions {
@@ -156,6 +161,14 @@ function optionalNumber(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
+function isNonNegativeSafeInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+function isValidAfterContentIndex(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= -1
+}
+
 function isToolStatus(value: unknown): value is ToolStatus {
   return typeof value === 'string' && TOOL_STATUSES.includes(value as ToolStatus)
 }
@@ -172,13 +185,14 @@ function isPhase(value: unknown): value is Phase {
 }
 
 /**
- * Strictly validate and normalize a persisted v1 request snapshot.
+ * Strictly validate and normalize a persisted v2 request snapshot.
  * Returns `undefined` when the payload is malformed.
  */
 export function normalizeRequestSnapshot(
   value: unknown,
 ): RequestSnapshot | undefined {
   if (!isPlainObject(value)) return undefined
+  if (value.apiVersion !== undefined && value.apiVersion !== 2) return undefined
   const requestId = optionalString(value.requestId)
   const revision = optionalNumber(value.revision)
   if (!requestId || revision === undefined || revision < 1) return undefined
@@ -200,7 +214,11 @@ export function normalizeRequestSnapshot(
     const toolCallId = optionalString(rawTool.toolCallId)
     const toolName = optionalString(rawTool.toolName)
     const order = optionalNumber(rawTool.order)
+    const segment = rawTool.segment
+    const afterContentIndex = rawTool.afterContentIndex
     if (!toolCallId || !toolName || order === undefined) return undefined
+    if (!isNonNegativeSafeInt(segment)) return undefined
+    if (!isValidAfterContentIndex(afterContentIndex)) return undefined
     if (!isToolStatus(rawTool.status)) return undefined
     if (!isPlainObject(rawTool.args) || !isJsonValue(rawTool.args)) {
       return undefined
@@ -222,6 +240,8 @@ export function normalizeRequestSnapshot(
     tools.push({
       toolCallId,
       order,
+      segment,
+      afterContentIndex,
       toolName,
       ...(rawName !== undefined ? { rawName } : {}),
       args: rawTool.args as { [key: string]: Json },
@@ -254,8 +274,8 @@ export function normalizeRequestSnapshot(
 }
 
 /**
- * Decode a persisted `pi-agy-native-tools` entry into a canonical request
- * snapshot. Handles v1 payloads, legacy records without `ui`, and all
+ * Decode a persisted `pi-agy-native-tools` entry into a canonical v2 request
+ * snapshot. Handles v2 payloads, legacy records without `ui`, and all
  * unsupported/malformed cases described by the API contract.
  */
 export function decodeToolsEntry(entry: HistoryEnvelope): HistoryResult {
@@ -263,11 +283,14 @@ export function decodeToolsEntry(entry: HistoryEnvelope): HistoryResult {
     return { kind: 'unsupported', reason: 'type' }
   }
   const data = isPlainObject(entry.data) ? entry.data : undefined
+  if (data && data.ui !== undefined && !isPlainObject(data.ui)) {
+    return { kind: 'unsupported', reason: 'malformed' }
+  }
   const ui = data && isPlainObject(data.ui) ? data.ui : undefined
 
   if (ui) {
     const apiVersion = ui.apiVersion
-    if (apiVersion !== 1) {
+    if (apiVersion !== 2) {
       return { kind: 'unsupported', reason: 'version' }
     }
     const request = normalizeRequestSnapshot(ui.request)
@@ -317,6 +340,8 @@ export function decodeToolsEntry(entry: HistoryEnvelope): HistoryResult {
     tools.push({
       toolCallId,
       order: index,
+      segment: 0,
+      afterContentIndex: -1,
       toolName,
       rawName,
       args: sanitizeJsonArgs(normalizedArgs),
@@ -344,7 +369,7 @@ export function decodeToolsEntry(entry: HistoryEnvelope): HistoryResult {
 }
 
 /**
- * Synchronous API v1 service. Owns request snapshots, connection lifecycle and
+ * Synchronous API v2 service. Owns request snapshots, connection lifecycle and
  * the presentation claim for the currently active scope.
  */
 export class NativeUiBridge {
@@ -484,6 +509,19 @@ export class NativeUiBridge {
     if (!state) return undefined
     const existing = state.tools.get(update.toolCallId)
     const order = existing ? existing.order : state.nextOrder++
+    // Anchor fields are immutable once a toolCallId is first created.
+    const segment = existing ? existing.segment : (update.segment ?? 0)
+    const afterContentIndex = existing
+      ? existing.afterContentIndex
+      : (update.afterContentIndex ?? -1)
+    if (!isNonNegativeSafeInt(segment)) {
+      throw new RangeError(`Invalid tool segment: ${String(segment)}`)
+    }
+    if (!isValidAfterContentIndex(afterContentIndex)) {
+      throw new RangeError(
+        `Invalid tool afterContentIndex: ${String(afterContentIndex)}`,
+      )
+    }
     // A non-zero exit code always means failure, even when the provider
     // reports the tool call as "completed".
     const status: ToolStatus =
@@ -503,6 +541,8 @@ export class NativeUiBridge {
     const next: ToolSnapshot = Object.freeze({
       toolCallId: update.toolCallId,
       order,
+      segment,
+      afterContentIndex,
       toolName: update.toolName,
       ...(update.rawName ? { rawName: update.rawName } : {}),
       args: freezeJson(sanitizeJsonArgs(update.args)),
@@ -625,7 +665,7 @@ export class NativeUiBridge {
     }
     requests.sort((a, b) => a.requestId.localeCompare(b.requestId))
     return Object.freeze({
-      apiVersion: 1,
+      apiVersion: 2,
       generation: this.generation,
       sessionKey: this.sessionKey ?? '',
       scopeKey: this.scopeKey,
@@ -679,7 +719,7 @@ export class NativeUiBridge {
   handleDiscover(payload: unknown): boolean {
     if (!payload || typeof payload !== 'object') return false
     const request = payload as Partial<DiscoverRequest>
-    if (request.apiVersion !== 1) return false
+    if (request.apiVersion !== 2) return false
     if (typeof request.accept !== 'function') return false
     try {
       request.accept(this.api())
@@ -693,7 +733,7 @@ export class NativeUiBridge {
   api(): NativeUiApi {
     const bridge = this
     return {
-      apiVersion: 1,
+      apiVersion: 2,
       generation: this.generation,
       connect(options): PresentationConnection | undefined {
         return bridge.connect(options)
@@ -732,7 +772,7 @@ export class NativeUiBridge {
     const snapshot = this.buildSnapshot(state)
     this.sequence += 1
     const event: RequestEvent = Object.freeze({
-      apiVersion: 1,
+      apiVersion: 2,
       generation: this.generation,
       sessionKey: this.sessionKey ?? '',
       scopeKey: state.scopeKey,

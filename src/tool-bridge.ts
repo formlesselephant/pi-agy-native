@@ -288,7 +288,7 @@ function toJsonValue(value: unknown, depth = 0): Json | undefined {
   return undefined
 }
 
-/** Convert arbitrary tool argument maps into a clean JSON-only object for API v1 snapshots. */
+/** Convert arbitrary tool argument maps into a clean JSON-only object for API v2 snapshots. */
 export function sanitizeJsonArgs(
   args: Record<string, unknown> | undefined,
 ): { [key: string]: Json } {

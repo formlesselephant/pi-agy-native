@@ -142,7 +142,7 @@ export interface ToolCallRecord {
   kind?: string
   /**
    * Tool lifecycle status. `cancelled` and `interrupted` are the precise
-   * terminal states used by API v1; the legacy `toolCalls` payload maps them
+   * terminal states used by API v2; the legacy `toolCalls` payload maps them
    * to `failed` when handed to older consumers.
    */
   status: ToolStatus
@@ -160,12 +160,12 @@ export interface ToolsEntryData {
   mode: AgyMode
   toolCalls: ToolCallRecord[]
   durationMs?: number
-  /** API v1 canonical request snapshot (absent on records written by older versions). */
-  ui?: UiHistoryV1
+  /** API v2 canonical request snapshot (absent on legacy records without `ui`). */
+  ui?: UiHistoryV2
 }
 
 // ---------------------------------------------------------------------------
-// AGY Native <-> Visor UI API v1 (see designs/agy-visor-api-v1.md §2).
+// AGY Native <-> Visor UI API v2.
 // Structural contract only: types/interfaces, no enums (erasableSyntaxOnly).
 // ---------------------------------------------------------------------------
 
@@ -209,6 +209,10 @@ export type CloseReason =
 export interface ToolSnapshot {
   toolCallId: string
   order: number
+  /** Logical tool group segment within the request (>= 0, locked on first creation). */
+  segment: number
+  /** Index of the last assistant content block when this tool was first created (>= -1, locked). */
+  afterContentIndex: number
   toolName: string
   rawName?: string
   args: { [key: string]: Json }
@@ -235,7 +239,7 @@ export interface RequestSnapshot {
 }
 
 export interface LiveSnapshot {
-  apiVersion: 1
+  apiVersion: 2
   generation: string
   sessionKey: string
   scopeKey: string
@@ -244,7 +248,7 @@ export interface LiveSnapshot {
 }
 
 export interface RequestEvent {
-  apiVersion: 1
+  apiVersion: 2
   generation: string
   sessionKey: string
   scopeKey: string
@@ -269,7 +273,7 @@ export interface PresentationConnection {
 }
 
 export interface NativeUiApi {
-  apiVersion: 1
+  apiVersion: 2
   generation: string
   connect(options: {
     sessionKey: string
@@ -280,19 +284,19 @@ export interface NativeUiApi {
 }
 
 export interface DiscoverRequest {
-  apiVersion: 1
+  apiVersion: 2
   accept(api: NativeUiApi): void
 }
 
 export interface ReadyNotice {
-  apiVersion: 1
+  apiVersion: 2
   generation: string
   sessionKey: string
   scopeKey: string
 }
 
 export interface ContractFixture {
-  fixtureVersion: 1
+  fixtureVersion: 2
   name: string
   initial: LiveSnapshot
   events: readonly RequestEvent[]
@@ -301,8 +305,8 @@ export interface ContractFixture {
   expectedHistory: readonly HistoryResult[]
 }
 
-export interface UiHistoryV1 {
-  apiVersion: 1
+export interface UiHistoryV2 {
+  apiVersion: 2
   request: RequestSnapshot
 }
 

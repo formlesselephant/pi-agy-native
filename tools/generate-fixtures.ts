@@ -1,11 +1,11 @@
 /**
- * Generator for the six shared API v1 contract fixtures.
+ * Generator for the six shared API v2 contract fixtures.
  *
  * Each fixture is produced by driving the real `NativeUiBridge` state machine
  * so the JSON files cannot drift from the implementation. All identifiers and
  * contents are synthetic.
  *
- * Run: node --experimental-strip-types tools/generate-fixtures.ts
+ * Run: node tools/generate-fixtures.ts
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -19,7 +19,7 @@ import type {
 } from '../src/types.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const outDir = join(here, '..', 'tests', 'fixtures', 'ui-api-v1')
+const outDir = join(here, '..', 'tests', 'fixtures', 'ui-api-v2')
 
 const SESSION = 'sess-synth-01'
 const SCOPE = 'scope-synth-01'
@@ -51,7 +51,7 @@ function merge(
 function finalize(
   fixture: Omit<ContractFixture, 'fixtureVersion' | 'name'>,
 ): ContractFixture {
-  return { fixtureVersion: 1, ...fixture }
+  return { fixtureVersion: 2, ...fixture }
 }
 
 function write(fixture: ContractFixture): void {
@@ -123,7 +123,7 @@ function write(fixture: ContractFixture): void {
         toolCalls: [],
         durationMs: 1000,
         ui: {
-          apiVersion: 1,
+          apiVersion: 2,
           request: expectedRequests[0],
         },
       },

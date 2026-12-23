@@ -47,7 +47,7 @@ const REQUEST_STATUS_TEXT: Record<string, string> = {
   interrupted: 'Interrupted',
 }
 
-/** Canonical waiting wording (API v1 phases). */
+/** Canonical waiting wording (API v2 phases). */
 const PHASE_TEXT: Record<string, string> = {
   connecting: 'Working',
   thinking: 'Working',
@@ -202,8 +202,8 @@ export function formatToolSummaryList(
 }
 
 /**
- * Convert a canonical API v1 request snapshot into the legacy tool record
- * shape used by the base renderer. v1 keeps precise terminal states.
+ * Convert a canonical API v2 request snapshot into the legacy tool record
+ * shape used by the base renderer. v2 keeps precise terminal states.
  */
 function toolRecordsFromRequest(
   request: RequestSnapshot,
@@ -240,8 +240,8 @@ function isRenderableLegacyTool(value: unknown): value is ToolCallRecord {
 
 /**
  * Render persisted `pi-agy-native-tools` entry before an AGY reply.
- * Prefers the API v1 `ui.request` snapshot when present and falls back to the
- * legacy `toolCalls` array for records written by older versions.
+ * Prefers the API v2 `ui.request` snapshot when present and falls back to the
+ * legacy `toolCalls` array for records without a valid v2 snapshot.
  */
 export function renderToolsEntry(
   data: ToolsEntryData | undefined,
@@ -253,7 +253,7 @@ export function renderToolsEntry(
   // History is untrusted JSON even though the entry has a static TS type.
   // Only a validated request may supply tools or request-level metadata.
   // A valid empty tools array remains authoritative (no legacy resurrection).
-  const uiRequest = data.ui?.apiVersion === 1
+  const uiRequest = data.ui?.apiVersion === 2
     ? normalizeRequestSnapshot(data.ui.request)
     : undefined
   const toolCalls = uiRequest
@@ -312,8 +312,20 @@ export function renderToolsEntry(
       0,
     ),
   )
+  const distinctSegments = uiRequest
+    ? new Set(uiRequest.tools.map((t) => t.segment))
+    : undefined
+  const showSegments = Boolean(distinctSegments && distinctSegments.size > 1)
+  let currentSegment: number | undefined
   for (const [index, tool] of toolCalls.entries()) {
-    container.addChild(new Spacer(1))
+    const seg = uiRequest?.tools[index]?.segment
+    if (showSegments && seg !== undefined && seg !== currentSegment) {
+      currentSegment = seg
+      container.addChild(new Spacer(1))
+      container.addChild(new Text(theme.fg('dim', `── segment ${seg + 1} ──`), 1, 0))
+    } else {
+      container.addChild(new Spacer(1))
+    }
     const lines = [formatToolHeader(tool, theme)]
     const truncated = uiRequest?.tools[index]?.outputTruncated
     appendToolDetailLines(lines, tool, theme, 40, truncated)

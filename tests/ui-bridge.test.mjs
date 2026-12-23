@@ -1,9 +1,10 @@
 /**
- * API v1 producer contract tests for pi-agy-native.
+ * API v2 producer contract tests for pi-agy-native.
  *
  * Covers the shared fixture self-check, snapshot construction rules,
- * `decodeHistory` branches, synchronous discovery, connection lifecycle and
- * strict claim-ownership isolation (A/B double connection competition).
+ * immutable `segment`/`afterContentIndex` anchors, `decodeHistory` branches,
+ * synchronous discovery, connection lifecycle and strict claim-ownership
+ * isolation (A/B double connection competition).
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,7 +19,7 @@ import {
   UI_READY_CHANNEL,
 } from '../src/ui-bridge.ts'
 const here = dirname(fileURLToPath(import.meta.url))
-const fixtureDir = join(here, 'fixtures', 'ui-api-v1')
+const fixtureDir = join(here, 'fixtures', 'ui-api-v2')
 
 const SESSION = 'sess-synth-01'
 
@@ -62,12 +63,12 @@ test('shared fixtures: six synthetic contract fixtures exist and are well formed
     'waiting-cancel',
   ])
   for (const fixture of fixtures) {
-    assert.equal(fixture.fixtureVersion, 1)
-    assert.equal(fixture.initial.apiVersion, 1)
+    assert.equal(fixture.fixtureVersion, 2)
+    assert.equal(fixture.initial.apiVersion, 2)
     assert.ok(fixture.initial.sessionKey.startsWith('sess-synth'))
     assert.ok(fixture.initial.scopeKey.startsWith('scope-'))
     for (const event of fixture.events) {
-      assert.equal(event.apiVersion, 1)
+      assert.equal(event.apiVersion, 2)
       assert.ok(event.request.requestId.startsWith('req-synth'))
       assert.ok(event.sequence > 0)
       assert.ok(event.request.revision >= 1)
@@ -138,6 +139,8 @@ test('shared fixtures: success fixture ends in a completed idle request', () => 
   assert.equal(request.tools[0].toolName, 'bash')
   assert.equal(request.tools[0].status, 'completed')
   assert.equal(request.tools[0].order, 0)
+  assert.equal(request.tools[0].segment, 0)
+  assert.equal(request.tools[0].afterContentIndex, -1)
 })
 
 test('shared fixtures: parallel-error keeps stable order and failed exit code', () => {
@@ -195,8 +198,11 @@ test('shared fixtures: legacy-history decodes to unknown outcome without ui', ()
   assert.equal(result.request.boundaryEntryId, null)
   assert.equal(result.request.revision, 1)
   assert.deepEqual(
-    result.request.tools.map((t) => t.toolName),
-    ['bash', 'read'],
+    result.request.tools.map((t) => [t.toolName, t.segment, t.afterContentIndex]),
+    [
+      ['bash', 0, -1],
+      ['read', 0, -1],
+    ],
   )
   assert.equal(result.request.tools[0].outputTruncated, undefined)
 })
@@ -223,25 +229,66 @@ test('decodeHistory: unsupported custom type', () => {
   assert.deepEqual(result, { kind: 'unsupported', reason: 'type' })
 })
 
-test('decodeHistory: unknown ui apiVersion yields version rejection', () => {
-  const result = decodeToolsEntry({
-    id: 'x',
-    customType: 'pi-agy-native-tools',
-    data: { ui: { apiVersion: 2, request: {} } },
-  })
-  assert.deepEqual(result, { kind: 'unsupported', reason: 'version' })
+test('decodeHistory: v1 and unknown ui apiVersion yield version rejection', () => {
+  for (const apiVersion of [1, 3, 99]) {
+    const result = decodeToolsEntry({
+      id: 'x',
+      customType: 'pi-agy-native-tools',
+      data: { ui: { apiVersion, request: {} } },
+    })
+    assert.deepEqual(result, { kind: 'unsupported', reason: 'version' })
+  }
 })
 
-test('decodeHistory: malformed v1 payload yields malformed rejection', () => {
+test('decodeHistory: malformed v2 payload yields malformed rejection', () => {
   const result = decodeToolsEntry({
     id: 'x',
     customType: 'pi-agy-native-tools',
     data: {
       ui: {
-        apiVersion: 1,
+        apiVersion: 2,
         request: { requestId: 'r', revision: 0, outcome: 'completed', phase: 'idle', tools: [] },
       },
     },
+  })
+  assert.deepEqual(result, { kind: 'unsupported', reason: 'malformed' })
+})
+
+test('decodeHistory: rejects missing segment or invalid afterContentIndex', () => {
+  const baseRequest = {
+    requestId: 'req-bad-anchor',
+    boundaryEntryId: null,
+    revision: 1,
+    outcome: 'completed',
+    phase: 'idle',
+  }
+  const badTools = [
+    { toolCallId: 'c1', order: 0, afterContentIndex: 0, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: -1, afterContentIndex: 0, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: 0.5, afterContentIndex: 0, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: 0, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: 0, afterContentIndex: -2, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: 0, afterContentIndex: 1.5, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: 0, afterContentIndex: Number.MAX_SAFE_INTEGER + 1, toolName: 'bash', args: {}, status: 'completed' },
+    { toolCallId: 'c1', order: 0, segment: '0', afterContentIndex: 0, toolName: 'bash', args: {}, status: 'completed' },
+  ]
+  for (const tool of badTools) {
+    assert.deepEqual(
+      decodeToolsEntry({
+        id: 'e-bad',
+        customType: 'pi-agy-native-tools',
+        data: { ui: { apiVersion: 2, request: { ...baseRequest, tools: [tool] } } },
+      }),
+      { kind: 'unsupported', reason: 'malformed' },
+    )
+  }
+})
+
+test('decodeHistory: non-object ui yields malformed rejection', () => {
+  const result = decodeToolsEntry({
+    id: 'x',
+    customType: 'pi-agy-native-tools',
+    data: { ui: 'bad', toolCalls: [] },
   })
   assert.deepEqual(result, { kind: 'unsupported', reason: 'malformed' })
 })
@@ -255,7 +302,7 @@ test('decodeHistory: legacy record without toolCalls yields malformed rejection'
   assert.deepEqual(result, { kind: 'unsupported', reason: 'malformed' })
 })
 
-test('decodeHistory: supported v1 payload round-trips', () => {
+test('decodeHistory: supported v2 payload round-trips with anchors', () => {
   const request = {
     requestId: 'req-1',
     boundaryEntryId: 'entry-1',
@@ -268,6 +315,8 @@ test('decodeHistory: supported v1 payload round-trips', () => {
       {
         toolCallId: 'c1',
         order: 0,
+        segment: 0,
+        afterContentIndex: 1,
         toolName: 'bash',
         args: { command: 'ls' },
         status: 'completed',
@@ -275,12 +324,21 @@ test('decodeHistory: supported v1 payload round-trips', () => {
         outputTruncated: false,
         exitCode: 0,
       },
+      {
+        toolCallId: 'c2',
+        order: 1,
+        segment: 1,
+        afterContentIndex: 3,
+        toolName: 'read',
+        args: { path: 'a.txt' },
+        status: 'completed',
+      },
     ],
   }
   const result = decodeToolsEntry({
     id: 'e1',
     customType: 'pi-agy-native-tools',
-    data: { ui: { apiVersion: 1, request } },
+    data: { ui: { apiVersion: 2, request } },
   })
   assert.equal(result.kind, 'supported')
   if (result.kind !== 'supported') return
@@ -288,7 +346,18 @@ test('decodeHistory: supported v1 payload round-trips', () => {
   assert.deepEqual(result.request, request)
 })
 
-test('normalizeRequestSnapshot: rejects non-JSON args and bad status', () => {
+test('normalizeRequestSnapshot: rejects non-2 explicit apiVersion, non-JSON args, and bad status', () => {
+  assert.equal(
+    normalizeRequestSnapshot({
+      apiVersion: 1,
+      requestId: 'r',
+      revision: 1,
+      outcome: 'completed',
+      phase: 'idle',
+      tools: [],
+    }),
+    undefined,
+  )
   assert.equal(
     normalizeRequestSnapshot({
       requestId: 'r',
@@ -296,7 +365,7 @@ test('normalizeRequestSnapshot: rejects non-JSON args and bad status', () => {
       outcome: 'completed',
       phase: 'idle',
       tools: [
-        { toolCallId: 'c', order: 0, toolName: 'bash', args: {}, status: 'weird' },
+        { toolCallId: 'c', order: 0, segment: 0, afterContentIndex: -1, toolName: 'bash', args: {}, status: 'weird' },
       ],
     }),
     undefined,
@@ -311,6 +380,8 @@ test('normalizeRequestSnapshot: rejects non-JSON args and bad status', () => {
         {
           toolCallId: 'c',
           order: 0,
+          segment: 0,
+          afterContentIndex: -1,
           toolName: 'bash',
           args: { fn: () => 1 },
           status: 'completed',
@@ -329,28 +400,30 @@ test('discovery: accept() is called synchronously and yields the API reference',
   const bridge = newBridge()
   let received
   const returned = bridge.handleDiscover({
-    apiVersion: 1,
+    apiVersion: 2,
     accept(api) {
       received = api
     },
   })
   assert.equal(returned, true)
   assert.ok(received)
-  assert.equal(received.apiVersion, 1)
+  assert.equal(received.apiVersion, 2)
   assert.equal(received.generation, bridge.generation)
 })
 
-test('discovery: unknown apiVersion is ignored', () => {
-  const bridge = newBridge()
-  let called = false
-  const returned = bridge.handleDiscover({
-    apiVersion: 2,
-    accept() {
-      called = true
-    },
-  })
-  assert.equal(returned, false)
-  assert.equal(called, false)
+test('discovery: v1 and unknown apiVersion are ignored', () => {
+  for (const apiVersion of [1, 3, 99]) {
+    const bridge = newBridge()
+    let called = false
+    const returned = bridge.handleDiscover({
+      apiVersion,
+      accept() {
+        called = true
+      },
+    })
+    assert.equal(returned, false)
+    assert.equal(called, false)
+  }
 })
 
 test('connect: session mismatch returns undefined', () => {
@@ -560,7 +633,52 @@ test('snapshot: requests are scoped to the active scope key', () => {
   assert.equal(bridge.buildLiveSnapshot().requests.length, 0)
 })
 
+test('updateTool: locks segment and afterContentIndex on first creation', () => {
+  const bridge = newBridge()
+  bridge.beginRequest({ requestId: 'req-lock', boundaryEntryId: null })
+  bridge.updateTool('req-lock', {
+    toolCallId: 'call-1',
+    toolName: 'bash',
+    args: { command: 'ls' },
+    status: 'in_progress',
+    segment: 0,
+    afterContentIndex: 1,
+  })
+  bridge.updateTool('req-lock', {
+    toolCallId: 'call-1',
+    toolName: 'bash',
+    args: { command: 'ls' },
+    status: 'completed',
+    segment: 9,
+    afterContentIndex: 99,
+  })
+  const tool = bridge.getRequest('req-lock').tools[0]
+  assert.equal(tool.segment, 0)
+  assert.equal(tool.afterContentIndex, 1)
+  assert.equal(tool.status, 'completed')
+  assert.throws(() => {
+    bridge.updateTool('req-lock', {
+      toolCallId: 'call-bad-seg',
+      toolName: 'bash',
+      args: {},
+      status: 'in_progress',
+      segment: -1,
+      afterContentIndex: 0,
+    })
+  }, RangeError)
+  assert.throws(() => {
+    bridge.updateTool('req-lock', {
+      toolCallId: 'call-bad-idx',
+      toolName: 'bash',
+      args: {},
+      status: 'in_progress',
+      segment: 0,
+      afterContentIndex: -2,
+    })
+  }, RangeError)
+})
+
 test('channels: discovery and ready channel names match the contract', () => {
-  assert.equal(UI_DISCOVER_CHANNEL, 'pi-agy-native:ui-discover:v1')
-  assert.equal(UI_READY_CHANNEL, 'pi-agy-native:ui-ready:v1')
+  assert.equal(UI_DISCOVER_CHANNEL, 'pi-agy-native:ui-discover:v2')
+  assert.equal(UI_READY_CHANNEL, 'pi-agy-native:ui-ready:v2')
 })

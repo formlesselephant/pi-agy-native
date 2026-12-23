@@ -1,8 +1,8 @@
 {
-  "fixtureVersion": 1,
+  "fixtureVersion": 2,
   "name": "late-update",
   "initial": {
-    "apiVersion": 1,
+    "apiVersion": 2,
     "generation": "gen-synth-01",
     "sessionKey": "sess-synth-01",
     "scopeKey": "scope-gen-synth-01-1",
@@ -11,7 +11,7 @@
   },
   "events": [
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -27,7 +27,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -43,7 +43,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -59,6 +59,8 @@
           {
             "toolCallId": "call-synth-l1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "grep",
             "rawName": "grep_search",
             "args": {
@@ -74,7 +76,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -91,6 +93,8 @@
           {
             "toolCallId": "call-synth-l1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "grep",
             "rawName": "grep_search",
             "args": {
@@ -106,7 +110,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -123,6 +127,8 @@
           {
             "toolCallId": "call-synth-l1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "grep",
             "rawName": "grep_search",
             "args": {
@@ -153,6 +159,8 @@
         {
           "toolCallId": "call-synth-l1",
           "order": 0,
+          "segment": 0,
+          "afterContentIndex": -1,
           "toolName": "grep",
           "rawName": "grep_search",
           "args": {

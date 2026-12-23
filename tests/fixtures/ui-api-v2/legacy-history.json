@@ -1,8 +1,8 @@
 {
-  "fixtureVersion": 1,
+  "fixtureVersion": 2,
   "name": "legacy-history",
   "initial": {
-    "apiVersion": 1,
+    "apiVersion": 2,
     "generation": "gen-synth-01",
     "sessionKey": "sess-synth-01",
     "scopeKey": "scope-gen-synth-01-1",
@@ -63,6 +63,8 @@
           {
             "toolCallId": "call-synth-legacy-1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -78,6 +80,8 @@
           {
             "toolCallId": "call-synth-legacy-2",
             "order": 1,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "read",
             "rawName": "read_file",
             "args": {

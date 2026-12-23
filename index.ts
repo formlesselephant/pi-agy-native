@@ -173,12 +173,20 @@ interface ActiveTurnState {
   nextInteractionId: number
   backgroundLabel?: string
   lastWorkingLabel?: string
-  /** Stable API v1 request identity for this provider request. */
+  /** Stable API v2 request identity for this provider request. */
   requestId: string
   /** Entry id of the user boundary that triggered this request. */
   boundaryEntryId: string | null
-  /** Current API v1 phase. */
+  /** Current API v2 phase. */
   phase: Phase
+  /** Immutable UI v2 anchors locked on first creation of each toolCallId. */
+  toolAnchors: Map<string, { segment: number; afterContentIndex: number }>
+  /** Current tool group segment (>= 0) assigned to the next new tool. */
+  currentToolSegment: number
+  /** Whether at least one new tool has already been placed in the current segment. */
+  hasToolInSegment: boolean
+  /** Whether a non-empty visible text block has been emitted since the last new tool. */
+  sawVisibleTextAfterTool: boolean
   /** Ensures the terminal record is persisted exactly once. */
   finalizationGuard: boolean
   /** Outcome decided by the finalization guard. */
@@ -618,7 +626,7 @@ export default function registerAgyNativeExtension(
   }
 
   /**
-   * API v1 presentation bridge. The consumer owns the Working row and the
+   * API v2 presentation bridge. The consumer owns the Working row and the
    * legacy event channel while it holds a valid claim for the active scope.
    */
   const uiBridge = new NativeUiBridge({
@@ -657,14 +665,14 @@ export default function registerAgyNativeExtension(
     }
   }
 
-  /** Synchronously announce that the API v1 service is ready. */
+  /** Synchronously announce that the API v2 service is ready. */
   const emitUiReady = (): void => {
     const sessionKey = currentSessionKey()
     if (!sessionKey) return
     uiBridge.setSession(sessionKey)
     try {
       pi.events?.emit(UI_READY_CHANNEL, {
-        apiVersion: 1,
+        apiVersion: 2,
         generation: uiBridge.generation,
         sessionKey,
         scopeKey: uiBridge.currentScopeKey,
@@ -1295,12 +1303,26 @@ export default function registerAgyNativeExtension(
   const recordToolUpdate = (
     turn: ActiveTurnState,
     update: AcpSessionUpdate,
+    afterContentIndex: number,
   ): void => {
     if (typeof update.toolCallId !== 'string' || update.toolCallId.length === 0) {
       return
     }
     const id = update.toolCallId
     const existing = turn.toolCalls.get(id)
+    let anchor = turn.toolAnchors.get(id)
+    if (!anchor) {
+      if (turn.hasToolInSegment && turn.sawVisibleTextAfterTool) {
+        turn.currentToolSegment += 1
+      }
+      turn.hasToolInSegment = true
+      turn.sawVisibleTextAfterTool = false
+      anchor = {
+        segment: turn.currentToolSegment,
+        afterContentIndex: Math.max(-1, afterContentIndex),
+      }
+      turn.toolAnchors.set(id, anchor)
+    }
     const rawInput =
       update.rawInput !== null &&
       typeof update.rawInput === 'object' &&
@@ -1391,6 +1413,8 @@ export default function registerAgyNativeExtension(
       rawName,
       args: normalizedArgs,
       status: nextStatus as ToolStatus,
+      segment: anchor.segment,
+      afterContentIndex: anchor.afterContentIndex,
       ...(next.outputText !== undefined ? { outputText: next.outputText } : {}),
       ...(finalExitCode !== undefined ? { exitCode: finalExitCode } : {}),
       ...(timing.start !== undefined ? { observedStartAt: timing.start } : {}),
@@ -1462,6 +1486,10 @@ export default function registerAgyNativeExtension(
         requestId: `agy-req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
         boundaryEntryId: null,
         phase: 'connecting',
+        toolAnchors: new Map(),
+        currentToolSegment: 0,
+        hasToolInSegment: false,
+        sawVisibleTextAfterTool: false,
         finalizationGuard: false,
       }
 
@@ -1512,7 +1540,7 @@ export default function registerAgyNativeExtension(
             }
             if (entry.type !== 'custom' || entry.customType !== TOOLS_ENTRY_CUSTOM_TYPE) continue
             const ui = entry.data?.ui
-            if (!ui || ui.apiVersion !== 1) continue
+            if (!ui || ui.apiVersion !== 2) continue
             if (ui.request?.requestId === requestId) return true
           }
         } catch {
@@ -1521,7 +1549,7 @@ export default function registerAgyNativeExtension(
         return false
       }
 
-      /** Advance the API v1 phase and publish the new snapshot. */
+      /** Advance the API v2 phase and publish the new snapshot. */
       const syncUiPhase = (phase: Phase, phaseDetail?: string): void => {
         if (turn.phase === phase && phaseDetail === undefined) return
         turn.phase = phase
@@ -1618,7 +1646,7 @@ export default function registerAgyNativeExtension(
             mode: activeMode,
             toolCalls: Array.from(turn.toolCalls.values()),
             durationMs: activeDurationMs ?? endedAt - startedAt,
-            ui: { apiVersion: 1, request: settled },
+            ui: { apiVersion: 2, request: settled },
           }
           // Defence in depth: a partially completed previous write may have
           // already appended this request to the current branch.
@@ -1694,6 +1722,9 @@ export default function registerAgyNativeExtension(
           })
         } else if (kind === 'text' && block?.type === 'text') {
           block.text += delta
+          if (turn.hasToolInSegment && block.text.trim().length > 0) {
+            turn.sawVisibleTextAfterTool = true
+          }
           stream.push({
             type: 'text_delta',
             contentIndex: openBlockIndex,
@@ -1788,11 +1819,19 @@ export default function registerAgyNativeExtension(
               update.sessionUpdate === 'tool_call' ||
               update.sessionUpdate === 'tool_call_update'
             ) {
-              // Freeze the open thinking block before tool execution starts so
-              // tool time never leaks into the thinking interval.
-              closeOpenBlock()
-              syncUiPhase('executing')
-              recordToolUpdate(turn, update)
+              const toolCallId =
+                typeof update.toolCallId === 'string' && update.toolCallId.length > 0
+                  ? update.toolCallId
+                  : undefined
+              if (!toolCallId) return
+              const isNewTool = !turn.toolCalls.has(toolCallId)
+              if (isNewTool) {
+                // Freeze the open thinking/text block only when a new tool first arrives so
+                // repeated tool_call or late tool_call_update events never split later text.
+                closeOpenBlock()
+                syncUiPhase('executing')
+              }
+              recordToolUpdate(turn, update, message.content.length - 1)
             }
           },
           onPermission: async (req) => {
@@ -2014,7 +2053,7 @@ export default function registerAgyNativeExtension(
     try {
       await handleSessionStart(event, ctx)
     } finally {
-      // The session context is ready: announce the API v1 service.
+      // The session context is ready: announce the API v2 service.
       emitUiReady()
     }
   })

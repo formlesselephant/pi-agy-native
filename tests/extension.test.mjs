@@ -2376,7 +2376,7 @@ test('Stage E: /agy resume filters AGY-only sessions, supports picker/last/all/q
 // API v1 producer integration (Stage N2 / N3)
 // ---------------------------------------------------------------------------
 
-test('UI API v1: discovery hands out the API synchronously and connect captures a snapshot watermark', async () => {
+test('UI API v2: discovery hands out the API synchronously and connect captures a snapshot watermark', async () => {
   const client = createFakeClient(async () => ({
     stopReason: 'end_turn',
     usage: { inputTokens: 1, outputTokens: 1 },
@@ -2388,8 +2388,8 @@ test('UI API v1: discovery hands out the API synchronously and connect captures 
     await sessionStart({ type: 'session_start', reason: 'startup' }, h.ctx)
 
     let api
-    const accepted = h.pi.events.emit('pi-agy-native:ui-discover:v1', {
-      apiVersion: 1,
+    const accepted = h.pi.events.emit('pi-agy-native:ui-discover:v2', {
+      apiVersion: 2,
       accept(received) {
         api = received
       },
@@ -2397,7 +2397,7 @@ test('UI API v1: discovery hands out the API synchronously and connect captures 
     assert.equal(accepted, undefined)
     // The reference must be available right after emit() returns.
     assert.ok(api, 'discover must accept the API synchronously')
-    assert.equal(api.apiVersion, 1)
+    assert.equal(api.apiVersion, 2)
     assert.ok(api.generation)
 
     const events = []
@@ -2409,7 +2409,7 @@ test('UI API v1: discovery hands out the API synchronously and connect captures 
       onClose() {},
     })
     assert.ok(connection, 'connect must succeed for the active session')
-    assert.equal(connection.snapshot.apiVersion, 1)
+    assert.equal(connection.snapshot.apiVersion, 2)
     assert.equal(connection.snapshot.sessionKey, 'sess-synth-test')
     assert.equal(typeof connection.snapshot.scopeKey, 'string')
     // connect() must not fire callbacks.
@@ -2427,7 +2427,7 @@ test('UI API v1: discovery hands out the API synchronously and connect captures 
   }
 })
 
-test('UI API v1: A/B double connection keeps the claim holder isolated from the base state', async () => {
+test('UI API v2: A/B double connection keeps the claim holder isolated from the base state', async () => {
   const client = createFakeClient(async () => ({
     stopReason: 'end_turn',
     usage: { inputTokens: 1, outputTokens: 1 },
@@ -2437,8 +2437,8 @@ test('UI API v1: A/B double connection keeps the claim holder isolated from the 
     await h.commands.get('agy').handler('on', h.ctx)
 
     let api
-    h.pi.events.emit('pi-agy-native:ui-discover:v1', {
-      apiVersion: 1,
+    h.pi.events.emit('pi-agy-native:ui-discover:v2', {
+      apiVersion: 2,
       accept(received) {
         api = received
       },
@@ -2502,7 +2502,7 @@ test('UI API v1: A/B double connection keeps the claim holder isolated from the 
   }
 })
 
-test('UI API v1: the legacy external-tool channel pauses while the claim is held', async () => {
+test('UI API v2: the legacy external-tool channel pauses while the claim is held', async () => {
   const client = createFakeClient(async ({ listener }) => {
     listener.onUpdate({
       sessionUpdate: 'tool_call',
@@ -2529,8 +2529,8 @@ test('UI API v1: the legacy external-tool channel pauses while the claim is held
     await h.commands.get('agy').handler('on', h.ctx)
 
     let api
-    h.pi.events.emit('pi-agy-native:ui-discover:v1', {
-      apiVersion: 1,
+    h.pi.events.emit('pi-agy-native:ui-discover:v2', {
+      apiVersion: 2,
       accept(received) {
         api = received
       },
@@ -2576,7 +2576,7 @@ test('UI API v1: the legacy external-tool channel pauses while the claim is held
   }
 })
 
-test('UI API v1: thinking is closed before tool execution and restarts in a new block', async () => {
+test('UI API v2: thinking is closed before tool execution and restarts in a new block', async () => {
   const streamEvents = []
   const client = createFakeClient(async ({ listener }) => {
     listener.onUpdate({
@@ -2624,7 +2624,7 @@ test('UI API v1: thinking is closed before tool execution and restarts in a new 
   }
 })
 
-test('UI API v1: the terminal tools record is appended exactly once with ui.apiVersion 1', async () => {
+test('UI API v2: the terminal tools record is appended exactly once with ui.apiVersion 2', async () => {
   const client = createFakeClient(async ({ listener }) => {
     listener.onUpdate({
       sessionUpdate: 'tool_call',
@@ -2660,7 +2660,7 @@ test('UI API v1: the terminal tools record is appended exactly once with ui.apiV
     assert.equal(toolEntries.length, 1, 'exactly one terminal record')
     const ui = toolEntries[0].data.ui
     assert.ok(ui, 'the terminal record must carry ui data')
-    assert.equal(ui.apiVersion, 1)
+    assert.equal(ui.apiVersion, 2)
     assert.equal(ui.request.outcome, 'completed')
     assert.equal(ui.request.phase, 'idle')
     assert.equal(ui.request.tools.length, 1)
@@ -2672,7 +2672,7 @@ test('UI API v1: the terminal tools record is appended exactly once with ui.apiV
   }
 })
 
-test('UI API v1: cancellation and session shutdown share one finalization guard', async () => {
+test('UI API v2: cancellation and session shutdown share one finalization guard', async () => {
   let capturedListener
   let releasePrompt
   const promptPromise = new Promise((resolve) => {
@@ -2723,7 +2723,7 @@ test('UI API v1: cancellation and session shutdown share one finalization guard'
       'the terminal record must be appended exactly once',
     )
     const ui = toolEntries[0].data.ui
-    assert.equal(ui.apiVersion, 1)
+    assert.equal(ui.apiVersion, 2)
     assert.ok(
       ['cancelled', 'interrupted'].includes(ui.request.outcome),
       `unexpected outcome ${ui.request.outcome}`,
@@ -2748,7 +2748,7 @@ test('Native renderer shows truncation, canonical waiting copy, and warning colo
     mode: 'default',
     toolCalls: [],
     durationMs: 0,
-    ui: { apiVersion: 1, request },
+    ui: { apiVersion: 2, request },
   }, { expanded: true, isPartial: false }, theme)
 
   const waiting = render({
@@ -2760,6 +2760,8 @@ test('Native renderer shows truncation, canonical waiting copy, and warning colo
     tools: [{
       toolCallId: 'call-synth-render',
       order: 0,
+      segment: 0,
+      afterContentIndex: -1,
       toolName: 'bash',
       args: {},
       status: 'completed',
@@ -2781,6 +2783,8 @@ test('Native renderer shows truncation, canonical waiting copy, and warning colo
     tools: [{
       toolCallId: 'call-synth-cancelled',
       order: 0,
+      segment: 0,
+      afterContentIndex: -1,
       toolName: 'bash',
       args: {},
       status: 'cancelled',
@@ -2791,7 +2795,7 @@ test('Native renderer shows truncation, canonical waiting copy, and warning colo
   assert.ok(themeCalls.some((call) => call.token === 'warning'), 'cancelled status dot uses warning colour')
 })
 
-test('UI API v1: shutdown without a user cancellation finalizes as interrupted', async () => {
+test('UI API v2: shutdown without a user cancellation finalizes as interrupted', async () => {
   let releasePrompt
   const promptPromise = new Promise((resolve) => {
     releasePrompt = resolve
@@ -2926,7 +2930,7 @@ test('session-start refresh does not delay the Visor ready event or query twice 
   const { h, requests, command, dispatch } = createModelRefreshHarness()
   try {
     let ready = 0
-    h.pi.events.on('pi-agy-native:ui-ready:v1', () => { ready++ })
+    h.pi.events.on('pi-agy-native:ui-ready:v2', () => { ready++ })
     h.ctx.newSession = async () => {
       await dispatch('session_shutdown', { reason: 'new' })
       await dispatch('session_start', { reason: 'new' })
@@ -2945,6 +2949,199 @@ test('session-start refresh does not delay the Visor ready event or query twice 
   } finally {
     delete h.ctx.newSession
     await command('off')
+    h.cleanup()
+  }
+})
+
+test('UI API v2: segments and afterContentIndex anchors follow thinking/text/tool flow', async () => {
+  const client = createFakeClient(async ({ listener }) => {
+    // 0: thinking
+    listener.onUpdate({
+      sessionUpdate: 'agent_thought_chunk',
+      content: { type: 'text', text: 'plan' },
+    })
+    // 1: text_1
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: 'step 1' },
+    })
+    // tool_1, tool_2 -> segment 0, afterContentIndex 1
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-1',
+      title: 'read a.ts',
+      kind: 'read',
+      status: 'in_progress',
+    })
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-2',
+      title: 'read b.ts',
+      kind: 'read',
+      status: 'in_progress',
+    })
+    // 2: thinking (must NOT increment segment)
+    listener.onUpdate({
+      sessionUpdate: 'agent_thought_chunk',
+      content: { type: 'text', text: 'more thought' },
+    })
+    // tool_3 -> segment 0, afterContentIndex 2
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-3',
+      title: 'read c.ts',
+      kind: 'read',
+      status: 'in_progress',
+    })
+    // 3: text_2 (visible text -> next new tool increments segment)
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: 'part A ' },
+    })
+    // late tool_call_update for tool_1 during text_2 must NOT split text_2 or alter anchor
+    listener.onUpdate({
+      sessionUpdate: 'tool_call_update',
+      toolCallId: 'tool-1',
+      status: 'completed',
+      rawOutput: { output: 'done-1', exitCode: 0 },
+    })
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: 'part B' },
+    })
+    // tool_4 -> segment 1, afterContentIndex 3
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-4',
+      title: 'read d.ts',
+      kind: 'read',
+      status: 'completed',
+    })
+    // 4: text_3 (must start a new content block)
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: 'final' },
+    })
+    return { stopReason: 'end_turn', usage: { inputTokens: 1, outputTokens: 1 } }
+  })
+  const h = createHarness(client)
+  try {
+    await h.commands.get('agy').handler('on', h.ctx)
+    const provider = h.providers.get(PROVIDER_ID)
+    const stream = provider.streamSimple(
+      { id: 'claude-4-5-sonnet', provider: PROVIDER_ID, api: 'agy-native' },
+      { messages: [{ role: 'user', content: 'run sequence' }] },
+      {},
+    )
+    let doneMessage
+    for await (const ev of stream) {
+      if (ev.type === 'done') doneMessage = ev.message
+    }
+    assert.ok(doneMessage)
+    assert.deepEqual(
+      doneMessage.content.map((b) => (b.type === 'text' ? ['text', b.text] : ['thinking', b.thinking])),
+      [
+        ['thinking', 'plan'],
+        ['text', 'step 1'],
+        ['thinking', 'more thought'],
+        ['text', 'part A part B'],
+        ['text', 'final'],
+      ],
+    )
+    // Assistant content blocks must not be polluted with UI anchor metadata.
+    for (const block of doneMessage.content) {
+      assert.equal('segment' in block, false)
+      assert.equal('afterContentIndex' in block, false)
+    }
+
+    const toolEntries = h.entries.filter((e) => e.type === TOOLS_ENTRY)
+    assert.equal(toolEntries.length, 1)
+    assert.equal(toolEntries[0].data.ui.apiVersion, 2)
+    const byId = new Map(toolEntries[0].data.ui.request.tools.map((t) => [t.toolCallId, t]))
+    assert.deepEqual(
+      [byId.get('tool-1').segment, byId.get('tool-1').afterContentIndex],
+      [0, 1],
+    )
+    assert.deepEqual(
+      [byId.get('tool-2').segment, byId.get('tool-2').afterContentIndex],
+      [0, 1],
+    )
+    assert.deepEqual(
+      [byId.get('tool-3').segment, byId.get('tool-3').afterContentIndex],
+      [0, 2],
+    )
+    assert.deepEqual(
+      [byId.get('tool-4').segment, byId.get('tool-4').afterContentIndex],
+      [1, 3],
+    )
+    assert.equal(byId.get('tool-1').status, 'completed')
+    assert.equal(byId.get('tool-1').outputText, 'done-1')
+  } finally {
+    await h.commands.get('agy').handler('off', h.ctx)
+    h.cleanup()
+  }
+})
+
+test('UI API v2: tool before any text anchors at segment 0 / afterContentIndex -1, and whitespace text does not increment segment', async () => {
+  const client = createFakeClient(async ({ listener }) => {
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-first',
+      title: 'run ls',
+      kind: 'execute',
+      status: 'completed',
+    })
+    // Whitespace-only text block must NOT trigger segment increment.
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: '   \n\t  ' },
+    })
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-after-ws',
+      title: 'run pwd',
+      kind: 'execute',
+      status: 'completed',
+    })
+    // Visible text followed by another tool increments segment to 1.
+    listener.onUpdate({
+      sessionUpdate: 'agent_message_chunk',
+      content: { type: 'text', text: 'ok' },
+    })
+    listener.onUpdate({
+      sessionUpdate: 'tool_call',
+      toolCallId: 'tool-after-text',
+      title: 'run date',
+      kind: 'execute',
+      status: 'completed',
+    })
+    return { stopReason: 'end_turn', usage: { inputTokens: 1, outputTokens: 1 } }
+  })
+  const h = createHarness(client)
+  try {
+    await h.commands.get('agy').handler('on', h.ctx)
+    const provider = h.providers.get(PROVIDER_ID)
+    const stream = provider.streamSimple(
+      { id: 'claude-4-5-sonnet', provider: PROVIDER_ID, api: 'agy-native' },
+      { messages: [{ role: 'user', content: 'run edge cases' }] },
+      {},
+    )
+    for await (const _ev of stream) {
+      // drain
+    }
+    const toolEntries = h.entries.filter((e) => e.type === TOOLS_ENTRY)
+    assert.equal(toolEntries.length, 1)
+    const tools = toolEntries[0].data.ui.request.tools
+    assert.deepEqual(
+      tools.map((t) => [t.toolCallId, t.segment, t.afterContentIndex]),
+      [
+        ['tool-first', 0, -1],
+        ['tool-after-ws', 0, 0],
+        ['tool-after-text', 1, 1],
+      ],
+    )
+  } finally {
+    await h.commands.get('agy').handler('off', h.ctx)
     h.cleanup()
   }
 })

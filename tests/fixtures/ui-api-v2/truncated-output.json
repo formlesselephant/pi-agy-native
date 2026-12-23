@@ -1,8 +1,8 @@
 {
-  "fixtureVersion": 1,
+  "fixtureVersion": 2,
   "name": "truncated-output",
   "initial": {
-    "apiVersion": 1,
+    "apiVersion": 2,
     "generation": "gen-synth-01",
     "sessionKey": "sess-synth-01",
     "scopeKey": "scope-gen-synth-01-1",
@@ -11,7 +11,7 @@
   },
   "events": [
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -27,7 +27,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -43,7 +43,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -59,6 +59,8 @@
           {
             "toolCallId": "call-synth-t1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -71,7 +73,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -87,6 +89,8 @@
           {
             "toolCallId": "call-synth-t1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -104,7 +108,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -120,6 +124,8 @@
           {
             "toolCallId": "call-synth-t1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -136,6 +142,8 @@
           {
             "toolCallId": "call-synth-t2",
             "order": 1,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "read",
             "rawName": "read_file",
             "args": {
@@ -153,7 +161,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -169,6 +177,8 @@
           {
             "toolCallId": "call-synth-t1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -185,6 +195,8 @@
           {
             "toolCallId": "call-synth-t2",
             "order": 1,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "read",
             "rawName": "read_file",
             "args": {
@@ -201,6 +213,8 @@
           {
             "toolCallId": "call-synth-t3",
             "order": 2,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "write",
             "rawName": "write_file",
             "args": {
@@ -217,7 +231,7 @@
       }
     },
     {
-      "apiVersion": 1,
+      "apiVersion": 2,
       "generation": "gen-synth-01",
       "sessionKey": "sess-synth-01",
       "scopeKey": "scope-gen-synth-01-1",
@@ -234,6 +248,8 @@
           {
             "toolCallId": "call-synth-t1",
             "order": 0,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "bash",
             "rawName": "run_command",
             "args": {
@@ -250,6 +266,8 @@
           {
             "toolCallId": "call-synth-t2",
             "order": 1,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "read",
             "rawName": "read_file",
             "args": {
@@ -266,6 +284,8 @@
           {
             "toolCallId": "call-synth-t3",
             "order": 2,
+            "segment": 0,
+            "afterContentIndex": -1,
             "toolName": "write",
             "rawName": "write_file",
             "args": {
@@ -296,6 +316,8 @@
         {
           "toolCallId": "call-synth-t1",
           "order": 0,
+          "segment": 0,
+          "afterContentIndex": -1,
           "toolName": "bash",
           "rawName": "run_command",
           "args": {
@@ -312,6 +334,8 @@
         {
           "toolCallId": "call-synth-t2",
           "order": 1,
+          "segment": 0,
+          "afterContentIndex": -1,
           "toolName": "read",
           "rawName": "read_file",
           "args": {
@@ -328,6 +352,8 @@
         {
           "toolCallId": "call-synth-t3",
           "order": 2,
+          "segment": 0,
+          "afterContentIndex": -1,
           "toolName": "write",
           "rawName": "write_file",
           "args": {
